@@ -159,7 +159,8 @@ function Faculties() {
                         alt="Rajalaxmi Anandan, Centre Head — School of IT Skills, MSDC"
                         width={420}
                         height={420}
-                        loading="lazy"
+                        loading="eager"
+                        fetchPriority="high"
                         decoding="async"
                         className="h-full w-full scale-[1.02] object-cover object-top transition-transform duration-700 ease-out group-hover/head:scale-[1.07] motion-reduce:transition-none motion-reduce:group-hover/head:scale-100"
                       />
@@ -260,7 +261,8 @@ function Faculties() {
                       alt={f.name}
                       width={640}
                       height={800}
-                      loading="lazy"
+                      loading={i < 3 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "auto"}
                       decoding="async"
                       className={`absolute left-1/2 top-0 -translate-x-1/2 object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${f.frame ?? "h-full w-full"}`}
                     />

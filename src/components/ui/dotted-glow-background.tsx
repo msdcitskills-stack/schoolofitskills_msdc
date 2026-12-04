@@ -42,7 +42,9 @@ export function DottedGlowBackground({
     let height = 0;
     let raf = 0;
     let start = performance.now();
-    let visible = true;
+    let visible = false;
+    let pageVisible = !document.hidden;
+    let scrolling = document.documentElement.hasAttribute("data-scrolling");
     let last = 0;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2);
@@ -138,12 +140,28 @@ export function DottedGlowBackground({
       ctx.globalAlpha = 1;
     };
 
+    const shouldAnimate = () => visible && pageVisible && !scrolling && !reduce;
+
     const draw = (now: number) => {
+      raf = 0;
+      if (!shouldAnimate()) return;
+      if (now - last >= frameGap) {
+        last = now;
+        paint(((now - start) / 1000) * speed);
+      }
       raf = requestAnimationFrame(draw);
-      if (!visible) return;
-      if (now - last < frameGap) return;
-      last = now;
-      paint(((now - start) / 1000) * speed);
+    };
+
+    const syncAnimation = () => {
+      if (!shouldAnimate()) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        return;
+      }
+      if (!raf) {
+        last = 0;
+        raf = requestAnimationFrame(draw);
+      }
     };
 
     resize();
@@ -152,8 +170,6 @@ export function DottedGlowBackground({
     if (reduce) {
       // Static field: paint once, never animate.
       paint(0);
-    } else {
-      raf = requestAnimationFrame(draw);
     }
 
     let resizeRaf = 0;
@@ -169,22 +185,33 @@ export function DottedGlowBackground({
 
     // Stop painting when scrolled out of view or the tab is hidden.
     const io = new IntersectionObserver(
-      ([e]) => {
-        visible = !!e?.isIntersecting && !document.hidden;
+      ([entry]) => {
+        visible = !!entry?.isIntersecting;
+        syncAnimation();
       },
       { rootMargin: "120px" },
     );
     io.observe(canvas);
     const onVisibility = () => {
-      visible = !document.hidden;
+      pageVisible = !document.hidden;
+      syncAnimation();
     };
     document.addEventListener("visibilitychange", onVisibility);
+    const scrollState = new MutationObserver(() => {
+      scrolling = document.documentElement.hasAttribute("data-scrolling");
+      syncAnimation();
+    });
+    scrollState.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-scrolling"],
+    });
 
     return () => {
       cancelAnimationFrame(raf);
       cancelAnimationFrame(resizeRaf);
       observer.disconnect();
       io.disconnect();
+      scrollState.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [gap, dotSize, speed]);

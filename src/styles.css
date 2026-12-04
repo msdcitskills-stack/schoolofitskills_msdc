@@ -976,6 +976,11 @@
   .aurora-mesh { filter: blur(24px); animation-duration: 30s; }
   .orbit-border::after { display: none; }
   .orbit-border::before { animation-duration: 16s; }
+  .live-aura::before,
+  .live-sheen::after { display: none; }
+  .live-wash,
+  .live-twinkle { animation: none; }
+  .live-wash { opacity: 0.14; }
 }
 
 
@@ -1174,9 +1179,15 @@ html[data-motion-hidden] *::after {
 html[data-scrolling] :is(.orbit-border, .moving-border, .moving-border-outer, .pathway-card)::before,
 html[data-scrolling] :is(.orbit-border, .moving-border, .moving-border-outer)::after,
 html[data-scrolling] :is(.live-float, .live-wash, .text-live, .aurora-mesh),
+html[data-scrolling] :is(.live-twinkle, .animate-marquee),
 html[data-scrolling] .live-aura::before,
 html[data-scrolling] .live-sheen::after {
   animation-play-state: paused !important;
+}
+html[data-scrolling] .glass-edge,
+html[data-scrolling] .glass-edge::after {
+  backdrop-filter: none;
+  filter: none;
 }
 
 /* Intentional, small feedback: no geometry changes or pointer-following paint. */
