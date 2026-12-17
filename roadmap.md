@@ -1,4 +1,5 @@
 # Motion refinement
+- [ ] Audit and refine site-wide visual consistency across navigation, spacing, focus states, and mobile layouts without replacing the existing design.
 - [x] Add a theme-aware desktop custom cursor with clickable-target feedback and touch/reduced-motion fallbacks.
 - [x] Reduce background animation work outside the viewport and while scrolling.
 - [x] Refine card, button, and reveal feedback without changing page layout.
